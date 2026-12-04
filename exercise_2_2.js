@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 
 function readFileContent(filepath) {
-  return fs.readFile(filepath);
+  return fs.readFile(filepath, "utf-8");
 }
 
 readFileContent("beispiel.txt")
