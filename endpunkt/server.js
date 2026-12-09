@@ -75,6 +75,12 @@ app.get("/secret", (req, res) => {
   res.type("text/plain");
   res.send("");
 });
+
+app.get("/xml", (req, res) => {
+  res.status(200);
+  res.type("application/xml");
+  res.sendFile("./data.xml", { root: process.cwd() });
+});
 app.listen(port, () => {
   console.log(`Server läuft auf dem Port: ${port}`);
   console.log(`http://localhost:${port}`);
