@@ -66,10 +66,15 @@ app.get("/teapot", (req, res) => {
 app.get("/user-agent", (req, res) => {
   const browser = req.get("User-agent");
   res.status(200);
-  res.type("text/type");
+  res.type("text/plain");
   res.send(`User agent: ${browser}`);
 });
 
+app.get("/secret", (req, res) => {
+  res.status(403);
+  res.type("text/plain");
+  res.send("");
+});
 app.listen(port, () => {
   console.log(`Server läuft auf dem Port: ${port}`);
   console.log(`http://localhost:${port}`);
