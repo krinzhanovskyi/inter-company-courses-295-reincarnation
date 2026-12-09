@@ -39,6 +39,7 @@ app.get("/name", (req, res) => {
 app.post("/name", (req, res) => {
   const name = req.body.name;
   names.push(name);
+  console.log(names);
   res.status(201);
   res.type("text/plain");
   res.send(`Name hinzugefügt: ${name}`);
@@ -49,7 +50,7 @@ app.delete("/name", (req, res) => {
   const index = names.indexOf(name);
   names.splice(index, 1);
   console.log(names);
-  res.status(204);
+  res.status(204).end();
 });
 
 app.get("/html", (req, res) => {
