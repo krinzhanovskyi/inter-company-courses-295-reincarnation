@@ -1,0 +1,76 @@
+import express from "express";
+
+const app = express();
+const port = 3000;
+
+app.get("/now", (req, res) => {
+  const time = new Date().toLocaleTimeString();
+  res.status(200);
+  res.type("text/plain");
+  res.send(`Es ist ${time} Uhr.`);
+});
+
+app.get("/zli", (req, res) => {
+  res.status(200);
+  res.type("text/plain");
+  res.redirect(302, "https://www.zli.ch");
+});
+
+app.get("/name", (req, res) => {
+  const names = [
+    "Alex",
+    "Max",
+    "Leon",
+    "Anna",
+    "Lukas",
+    "Emma",
+    "Noah",
+    "Sofia",
+    "Paul",
+    "Laura",
+    "Tim",
+    "Mia",
+    "David",
+    "Lena",
+    "Felix",
+    "Nina",
+    "Tom",
+    "Lisa",
+    "Simon",
+    "Julia",
+  ];
+  const index = Math.floor(Math.random() * names.length);
+  res.status(200);
+  res.type("text/plain");
+  res.send(`Name wäre: ${names[index]}`);
+});
+
+app.get("/html", (req, res) => {
+  res.status(200);
+  res.type("text/html");
+  res.sendFile("index.html", { root: process.cwd() });
+});
+
+app.get("/image", (req, res) => {
+  res.status(200);
+  res.type("png");
+  res.sendFile("./image.png", { root: process.cwd() });
+});
+
+app.get("/teapot", (req, res) => {
+  res.status(200);
+  res.type("text/plain");
+  res.sendStatus(418);
+});
+
+app.get("/user-agent", (req, res) => {
+  const browser = req.get("User-agent");
+  res.status(200);
+  res.type("text/type");
+  res.send(`User agent: ${browser}`);
+});
+
+app.listen(port, () => {
+  console.log(`Server läuft auf dem Port: ${port}`);
+  console.log(`http://localhost:${port}`);
+});
