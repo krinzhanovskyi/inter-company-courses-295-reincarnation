@@ -81,6 +81,19 @@ app.get("/xml", (req, res) => {
   res.type("application/xml");
   res.sendFile("./data.xml", { root: process.cwd() });
 });
+
+app.get("/me", (req, res) => {
+  const person = {
+    vorname: "Alex",
+    nachname: "Krizhanovskyi",
+    alter: 18,
+    wohnort: "Zürich",
+    augenfarbe: "grün",
+  };
+  res.status(200);
+  res.type("application/json");
+  res.json(person);
+});
 app.listen(port, () => {
   console.log(`Server läuft auf dem Port: ${port}`);
   console.log(`http://localhost:${port}`);
