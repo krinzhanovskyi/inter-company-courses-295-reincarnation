@@ -1,13 +1,26 @@
 import express from "express";
 
 const app = express();
+app.use(express.urlencoded({ extended: true }));
+
 const port = 3000;
+const names = ["Alex", "Max"];
 
 app.get("/now", (req, res) => {
   const time = new Date().toLocaleTimeString();
   res.status(200);
   res.type("text/plain");
   res.send(`Es ist ${time} Uhr.`);
+});
+
+app.get("/nowb", (req, res) => {
+  const timezone = req.query.tz;
+  const timeb = new Date().toLocaleTimeString("de-CH", {
+    timeZone: timezone,
+  });
+  res.status(200);
+  res.type("text/plain");
+  res.send(`Es ist ${timeb}`);
 });
 
 app.get("/zli", (req, res) => {
@@ -17,32 +30,26 @@ app.get("/zli", (req, res) => {
 });
 
 app.get("/name", (req, res) => {
-  const names = [
-    "Alex",
-    "Max",
-    "Leon",
-    "Anna",
-    "Lukas",
-    "Emma",
-    "Noah",
-    "Sofia",
-    "Paul",
-    "Laura",
-    "Tim",
-    "Mia",
-    "David",
-    "Lena",
-    "Felix",
-    "Nina",
-    "Tom",
-    "Lisa",
-    "Simon",
-    "Julia",
-  ];
   const index = Math.floor(Math.random() * names.length);
   res.status(200);
   res.type("text/plain");
   res.send(`Name wäre: ${names[index]}`);
+});
+
+app.post("/name", (req, res) => {
+  const name = req.body.name;
+  names.push(name);
+  res.status(201);
+  res.type("text/plain");
+  res.send(`Name hinzugefügt: ${name}`);
+});
+
+app.delete("/name", (req, res) => {
+  const name = req.query.name;
+  const index = names.indexOf(name);
+  names.splice(index, 1);
+  console.log(names);
+  res.status(204);
 });
 
 app.get("/html", (req, res) => {
