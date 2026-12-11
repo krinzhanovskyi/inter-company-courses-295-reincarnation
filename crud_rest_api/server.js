@@ -61,6 +61,18 @@ app.put("/books/:isbn", (req, res) => {
   }
 });
 
+app.delete("/books/:isbn", (req, res) => {
+  const isbn = req.params.isbn;
+  const index = books.findIndex((book) => book.isbn === isbn);
+
+  if (index === -1) {
+    return res.status(404).send("Buch ist nicht gefunden");
+  } else {
+    books.splice(index, 1);
+    return res.status(204);
+  }
+});
+
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
 });
