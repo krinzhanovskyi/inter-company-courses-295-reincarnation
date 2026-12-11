@@ -2,9 +2,16 @@ import express from "express";
 
 const app = express();
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 const port = 3000;
 const names = ["Alex", "Max"];
+
+const person = {
+  vorname: "Alex",
+  alter: 18,
+  wohnort: "Zürich",
+};
 
 app.get("/now", (req, res) => {
   const time = new Date().toLocaleTimeString();
@@ -110,17 +117,19 @@ app.get("/xml", (req, res) => {
 });
 
 app.get("/me", (req, res) => {
-  const person = {
-    vorname: "Alex",
-    nachname: "Krizhanovskyi",
-    alter: 18,
-    wohnort: "Zürich",
-    augenfarbe: "grün",
-  };
   res.status(200);
   res.type("application/json");
   res.json(person);
 });
+
+app.patch("/me", (req, res) => {
+  const changes = req.body;
+  Object.assign(person, changes);
+  res.status(200);
+  res.type("application/json");
+  res.json(person);
+});
+
 app.listen(port, () => {
   console.log(`Server läuft auf dem Port: ${port}`);
   console.log(`http://localhost:${port}`);
