@@ -84,6 +84,15 @@ app.get("/secret", (req, res) => {
   res.send("");
 });
 
+app.get("/secret2", (req, res) => {
+  const auth = req.get("Authorization");
+  if (auth === "Basic aGFja2VyOjEyMzQ=") {
+    res.sendStatus(200);
+  } else {
+    res.sendStatus(401);
+  }
+});
+
 app.get("/xml", (req, res) => {
   res.status(200);
   res.type("application/xml");
