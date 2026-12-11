@@ -48,6 +48,19 @@ app.post("/books", (req, res) => {
   return res.status(201).json(newbook);
 });
 
+app.put("/books/:isbn", (req, res) => {
+  const isbn = req.params.isbn;
+  const newbook = req.body;
+  const index = books.findIndex((book) => book.isbn === isbn);
+
+  if (index === -1) {
+    return res.status(404).send("Buch ist nicht gefunden");
+  } else {
+    books[index] = newbook;
+    return res.status(200).json(newbook);
+  }
+});
+
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
 });
