@@ -93,6 +93,16 @@ app.get("/secret2", (req, res) => {
   }
 });
 
+app.get("/chuck", async (req, res) => {
+  const response = await fetch("https://api.chucknorris.io/jokes/random");
+  const data = await response.json();
+  const name = req.query.name;
+  const result = data.value.replaceAll("Chuck Norris", name);
+  res.status(200);
+  res.type("text/plain");
+  res.send(result);
+});
+
 app.get("/xml", (req, res) => {
   res.status(200);
   res.type("application/xml");
