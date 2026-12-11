@@ -5,7 +5,28 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 const port = 3000;
-const names = ["Alex", "Max"];
+const names = [
+  "Alice",
+  "Bob",
+  "Charlie",
+  "David",
+  "Eve",
+  "Frank",
+  "Grace",
+  "Heidi",
+  "Ivan",
+  "Judy",
+  "Karl",
+  "Leo",
+  "Mallory",
+  "Nina",
+  "Oscar",
+  "Peggy",
+  "Quentin",
+  "Rupert",
+  "Sybil",
+  "Trent",
+];
 
 const person = {
   vorname: "Alex",
