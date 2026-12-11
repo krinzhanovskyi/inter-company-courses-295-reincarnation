@@ -43,10 +43,6 @@ app.get("/books/:isbn", (req, res) => {
   const isbn = req.params.isbn;
   const book = books.find((book) => book.isbn === isbn);
 
-  if (!validateBook(newbook)) {
-    return res.status(422).send("Etwas ist Leer!");
-  }
-
   if (!book) {
     return res.status(404).send("Buch ist nicht gefunden");
   } else {
@@ -85,10 +81,6 @@ app.put("/books/:isbn", (req, res) => {
 app.delete("/books/:isbn", (req, res) => {
   const isbn = req.params.isbn;
   const index = books.findIndex((book) => book.isbn === isbn);
-
-  if (!validateBook(newbook)) {
-    return res.status(422).send("Etwas ist Leer!");
-  }
 
   if (index === -1) {
     return res.status(404).send("Buch ist nicht gefunden");
