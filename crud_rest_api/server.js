@@ -26,6 +26,14 @@ let books = [
   },
 ];
 
+function validateBook(book) {
+  if (!book.title || !book.year || !book.author || !book.isbn) {
+    return false;
+  } else {
+    return true;
+  }
+}
+
 app.get("/books", (req, res) => {
   res.status(200);
   res.json(books);
@@ -34,6 +42,11 @@ app.get("/books", (req, res) => {
 app.get("/books/:isbn", (req, res) => {
   const isbn = req.params.isbn;
   const book = books.find((book) => book.isbn === isbn);
+
+  if (!validateBook(newbook)) {
+    return res.status(422).send("Etwas ist Leer!");
+  }
+
   if (!book) {
     return res.status(404).send("Buch ist nicht gefunden");
   } else {
@@ -43,8 +56,12 @@ app.get("/books/:isbn", (req, res) => {
 
 app.post("/books", (req, res) => {
   const newbook = req.body;
-  books.push(newbook);
 
+  if (!validateBook(newbook)) {
+    return res.status(422).send("Etwas ist Leer!");
+  }
+
+  books.push(newbook);
   return res.status(201).json(newbook);
 });
 
@@ -52,6 +69,10 @@ app.put("/books/:isbn", (req, res) => {
   const isbn = req.params.isbn;
   const newbook = req.body;
   const index = books.findIndex((book) => book.isbn === isbn);
+
+  if (!validateBook(newbook)) {
+    return res.status(422).send("Etwas ist Leer!");
+  }
 
   if (index === -1) {
     return res.status(404).send("Buch ist nicht gefunden");
@@ -65,11 +86,32 @@ app.delete("/books/:isbn", (req, res) => {
   const isbn = req.params.isbn;
   const index = books.findIndex((book) => book.isbn === isbn);
 
+  if (!validateBook(newbook)) {
+    return res.status(422).send("Etwas ist Leer!");
+  }
+
   if (index === -1) {
     return res.status(404).send("Buch ist nicht gefunden");
   } else {
     books.splice(index, 1);
     return res.status(204);
+  }
+});
+
+app.patch("/books/:isbn", (req, res) => {
+  const isbn = req.params.isbn;
+  const newbook = req.body;
+  const index = books.findIndex((book) => book.isbn === isbn);
+
+  if (!validateBook(newbook)) {
+    return res.status(422).send("Etwas ist Leer!");
+  }
+
+  if (index === -1) {
+    return res.status(404).send("Das Buch ist nicht gefunden");
+  } else {
+    books[index] = { ...books[index], ...newbook };
+    return res.status(200).json(books[index]);
   }
 });
 
