@@ -86,7 +86,7 @@ app.delete("/books/:isbn", (req, res) => {
     return res.status(404).send("Buch ist nicht gefunden");
   } else {
     books.splice(index, 1);
-    return res.status(204);
+    return res.status(204).end();
   }
 });
 
@@ -95,16 +95,19 @@ app.patch("/books/:isbn", (req, res) => {
   const newbook = req.body;
   const index = books.findIndex((book) => book.isbn === isbn);
 
-  if (!validateBook(newbook)) {
-    return res.status(422).send("Etwas ist Leer!");
-  }
-
   if (index === -1) {
     return res.status(404).send("Das Buch ist nicht gefunden");
-  } else {
-    books[index] = { ...books[index], ...newbook };
-    return res.status(200).json(books[index]);
   }
+
+  const updatedbook = { ...books[index], ...newbook };
+
+  if (!validateBook(updatedBook)) {
+    return res.status(422).send("Alle Attribute müssen ausgefüllt sein");
+  }
+
+  books[index] = updatedBook;
+
+  return res.status(200).json(updatedbook);
 });
 
 app.listen(port, () => {
