@@ -119,6 +119,17 @@ app.patch("/books/:isbn", (req, res) => {
   return res.status(200).json(updatedbook);
 });
 
+app.post("/login", (req, res) => {
+  const { email, password } = req.body ?? {};
+
+  if (email !== "alex@gmail.com" || password !== "1234") {
+    return res.status(401).send("Ungültige Zugangsdaten");
+  }
+
+  req.session.email = email;
+  res.status(201).json({ email, password });
+});
+
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
 });
