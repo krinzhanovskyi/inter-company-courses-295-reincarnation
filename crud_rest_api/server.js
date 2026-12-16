@@ -110,11 +110,11 @@ app.patch("/books/:isbn", (req, res) => {
 
   const updatedbook = { ...books[index], ...newbook };
 
-  if (!validateBook(updatedBook)) {
+  if (!validateBook(updatedbook)) {
     return res.status(422).send("Alle Attribute müssen ausgefüllt sein");
   }
 
-  books[index] = updatedBook;
+  books[index] = updatedbook;
 
   return res.status(200).json(updatedbook);
 });
@@ -127,7 +127,7 @@ app.post("/login", (req, res) => {
   }
 
   req.session.email = email;
-  res.status(201).json({ email, password });
+  res.status(201).json({ email });
 });
 
 app.get("/verify", (req, res) => {
@@ -141,8 +141,73 @@ app.get("/verify", (req, res) => {
 });
 
 app.delete("/logout", (req, res) => {
-  delete res.session.email;
+  delete req.session.email;
   res.status(204).end();
+});
+
+let lends = [];
+
+app.use("/lends", (req, res) => {
+  if (!req.session.email) {
+    return res.status(401).send("Nicht angemeldet");
+  }
+
+  next();
+});
+
+app.get("/lends", (_, res) => {
+  res.json(lends);
+});
+
+app.get("/lends/:id", (req, res) => {
+  const id = req.params.id;
+  const lend = lends.find((l) => l.id === id);
+  if (lend) {
+    res.json(lend);
+  } else {
+    res.status(404).send("Ausleihe nicht gefunden");
+  }
+});
+
+app.post("/lends", (req, res) => {
+  const { customerId, isbn } = req.body ?? {};
+  if (!customerId || !isbn) {
+    return res.status(422).send("customerId und isbn sind erforderlich");
+  }
+  const book = books.find((b) => b.isbn === isbn);
+  if (!book) {
+    return res.status(404).send("Buch nicht gefunden");
+  }
+  const isBookLent = lends.some((l) => l.isbn === isbn && !l.returnedAt);
+  if (isBookLent) {
+    return res.status(409).send("Buch ist bereits ausgeliehen");
+  }
+  const customerLends = lends.filter(
+    (l) => l.customerId === customerId && !l.returnedAt,
+  );
+  if (customerLends.length >= 3) {
+    return res.status(403).send("Kunde hat bereits 3 offene Ausleihen");
+  }
+  const newLend = {
+    id: `${Date.now()}`,
+    customerId,
+    isbn,
+    borrowedAt: new Date().toISOString(),
+    returnedAt: null,
+  };
+  lends = [...lends, newLend];
+  res.status(201).json(newLend);
+});
+
+app.delete("/lends/:id", (req, res) => {
+  const id = req.params.id;
+  const lend = lends.find((l) => l.id === id);
+  if (lend) {
+    lend.returnedAt = new Date().toISOString();
+    res.status(204).send();
+  } else {
+    res.status(404).send("Ausleihe nicht gefunden");
+  }
 });
 
 app.listen(port, () => {
