@@ -197,3 +197,41 @@ const hasUrgentRepair = scheduledTasks.some((task) => {
   return task.urgent && task.serviceType === "Reparatur";
 });
 console.log("Dringende Reparatur vorhanden:", hasUrgentRepair);
+
+console.log(
+  4,
+  scheduledTasks.every((task) => task.duration < 10),
+);
+
+const repair = scheduledTasks.find(
+  (task) => task.brand === "Lamborghini" && task.serviceType === "Reparatur",
+);
+console.log(5, repair ?? "Kein Reparaturauftrag gefunden");
+
+const longestDuration = Math.max(
+  ...scheduledTasks.map((task) => task.duration),
+);
+console.log(
+  6,
+  scheduledTasks.findIndex((task) => task.duration === longestDuration),
+);
+
+const inspectionCustomers = scheduledTasks
+  .filter((task) => task.serviceType === "Inspektion")
+  .map((task) => task.customer);
+console.log(7, inspectionCustomers);
+
+const tasksByBrand = scheduledTasks.reduce((counts, task) => {
+  counts[task.brand] = (counts[task.brand] ?? 0) + 1;
+  return counts;
+}, {});
+console.log(8, tasksByBrand);
+
+scheduledTasks
+  .filter((task) => ["Lackieren", "Tieferlegen"].includes(task.serviceType))
+  .forEach((task) => console.log(9, task.serviceType, task.customer));
+
+console.log(
+  10,
+  scheduledTasks.flatMap((task) => task.parts),
+);
