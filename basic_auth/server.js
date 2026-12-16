@@ -1,8 +1,19 @@
 import express from "express";
+import session from "express-session";
 
 const app = express();
 const port = 3000;
 const challenge = 'Basic realm="Private", charset = "UTF-8"';
+
+app.use(express.json());
+
+app.use(
+  session({
+    secret: "uebung-7-2-session",
+    resave: false,
+    saveUninitialized: false,
+  }),
+);
 
 app.get("/public", (req, res) => {
   res.send("öffentlicher bereich");
@@ -22,6 +33,17 @@ app.get("/private", (req, res) => {
       .set("WWW-Authenticate", challenge)
       .status(401)
       .send("Anmeldung erforderlich");
+  }
+});
+
+app.post("/name", (req, res) => {
+  const name = req.body?.name;
+
+  if (typeof name !== "string" || name.trim() === "") {
+    return res.status(400).send("Bitte die Name eingeben");
+  } else {
+    req.session.name = name.trim();
+    res.send("Die Name ist eingegeben!");
   }
 });
 
