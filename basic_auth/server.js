@@ -28,12 +28,12 @@ app.get("/private", (req, res) => {
 
   if (req.get("Authorization") === expectedAuth) {
     return res.status(200).send("Privater Bereich");
-  } else {
-    return res
-      .set("WWW-Authenticate", challenge)
-      .status(401)
-      .send("Anmeldung erforderlich");
   }
+
+  return res
+    .set("WWW-Authenticate", challenge)
+    .status(401)
+    .send("Anmeldung erforderlich");
 });
 
 app.post("/name", (req, res) => {
@@ -41,10 +41,10 @@ app.post("/name", (req, res) => {
 
   if (typeof name !== "string" || name.trim() === "") {
     return res.status(400).send("Bitte die Name eingeben");
-  } else {
-    req.session.name = name.trim();
-    res.send("Die Name ist eingegeben!");
   }
+
+  req.session.name = name.trim();
+  res.send("Die Name ist eingegeben!");
 });
 
 app.get("/name", (req, res) => {
@@ -52,18 +52,18 @@ app.get("/name", (req, res) => {
 
   if (name === undefined) {
     return res.status(404).send("Kein Name gespeichert");
-  } else {
-    res.send(name);
   }
+
+  res.send(name);
 });
 
 app.delete("/name", (req, res) => {
   if (req.session.name === undefined) {
     return res.status(404).send("Kein Name gespeichert");
-  } else {
-    delete req.session.name;
-    res.status(204).end();
   }
+
+  delete req.session.name;
+  res.status(204).end();
 });
 
 app.listen(port, () => {
