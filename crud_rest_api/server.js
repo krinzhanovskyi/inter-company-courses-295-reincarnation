@@ -147,7 +147,7 @@ app.delete("/logout", (req, res) => {
 
 let lends = [];
 
-app.use("/lends", (req, res) => {
+app.use("/lends", (req, res, next) => {
   if (!req.session.email) {
     return res.status(401).send("Nicht angemeldet");
   }
