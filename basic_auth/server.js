@@ -21,10 +21,10 @@ app.get("/public", (req, res) => {
 
 app.get("/private", (req, res) => {
   const credentials = "zli:zli1234";
-  const decodedCredentials = Buffer.from(credentials, "utf8").toString(
+  const encodedCredentials = Buffer.from(credentials, "utf8").toString(
     "base64",
   );
-  const expectedAuth = "Basic " + decodedCredentials;
+  const expectedAuth = "Basic " + encodedCredentials;
 
   if (req.get("Authorization") === expectedAuth) {
     return res.status(200).send("Privater Bereich");
