@@ -11,4 +11,15 @@ const server = net.createServer(socket => {
   socket.end(date + ' ' + time + '\n')
 })
 
-server.listen(Number(process.argv[2]), 'localhost')
+const port = Number(process.argv[2])
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error('Invalid TCP port')
+  process.exitCode = 1
+} else {
+  server.once('error', err => {
+    console.error(err.message)
+    process.exitCode = 1
+  })
+  server.listen(port, 'localhost')
+}
