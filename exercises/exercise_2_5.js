@@ -181,16 +181,19 @@ const selectedBrand = "BMW";
 const oilChanges = scheduledTasks.filter((task) => {
   return task.brand === selectedBrand && task.serviceType === "Ölwechsel";
 });
-
 console.log(oilChanges);
 
 const totalDuration = scheduledTasks.reduce((sum, task) => {
   return sum + task.duration;
 }, 0);
 const averageDuration = totalDuration / scheduledTasks.length;
-
 console.log(
   "Durchschnittliche Wartezeit:",
   averageDuration.toFixed(2),
   "Stunden",
 );
+
+const hasUrgentRepair = scheduledTasks.some((task) => {
+  return task.urgent && task.serviceType === "Reparatur";
+});
+console.log("Dringende Reparatur vorhanden:", hasUrgentRepair);
