@@ -130,6 +130,21 @@ app.post("/login", (req, res) => {
   res.status(201).json({ email, password });
 });
 
+app.get("/verify", (req, res) => {
+  const email = req.session.email;
+
+  if (!email) {
+    return res.status(401).send("nicht gültig");
+  }
+
+  res.status(200).json({ email });
+});
+
+app.delete("/logout", (req, res) => {
+  delete res.session.email;
+  res.status(204).end();
+});
+
 app.listen(port, () => {
   console.log(`Server läuft auf Port ${port}`);
 });
