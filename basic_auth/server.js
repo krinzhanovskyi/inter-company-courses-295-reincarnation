@@ -47,6 +47,25 @@ app.post("/name", (req, res) => {
   }
 });
 
+app.get("/name", (req, res) => {
+  const name = req.session.name;
+
+  if (name === undefined) {
+    return res.status(404).send("Kein Name gespeichert");
+  } else {
+    res.send(name);
+  }
+});
+
+app.delete("/name", (req, res) => {
+  if (req.session.name === undefined) {
+    return res.status(404).send("Kein Name gespeichert");
+  } else {
+    delete req.session.name;
+    res.status(204).end();
+  }
+});
+
 app.listen(port, () => {
   console.log("Server läuft auf dem Port:" + port);
 });
