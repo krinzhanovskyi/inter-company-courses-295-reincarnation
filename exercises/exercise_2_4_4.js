@@ -1,13 +1,23 @@
 async function fetchWithRetry(url, retries) {
-  try {
-    const response = await fetch(url);
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url);
 
-    if (!response.ok) {
-      throw new Error(`HTTP-Fehler ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`HTTP-Fehler ${response.status}`);
+      }
+
+      return response;
+    } catch (error) {
+      if (attempt === retries) {
+        throw error;
+      }
+
+      console.log(`Versuch ${attempt + 1} fehlgeschlagen. Neuer Versuch…`);
     }
-
-    return response;
-  } catch (error) {
-    console.error(error.message);
   }
 }
+
+fetchWithRetry("not-a-url", 2).catch((error) => {
+  console.error("Letzter Fehler:", error.message);
+});
