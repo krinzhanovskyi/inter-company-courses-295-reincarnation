@@ -63,7 +63,6 @@ app.delete("/name", (req, res) => {
   }
 
   delete req.session.name;
-  res.send("Name gelöscht");
   res.status(204).end();
 });
 
