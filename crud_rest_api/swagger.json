@@ -1,0 +1,476 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.0",
+    "title": "Bibliotheksverwaltung",
+    "description": "REST API für Bücher und Ausleihen. Für Ausleihen zuerst `POST /login` mit `email` und `password` senden. Bei Status 201 das Cookie `connect.sid` für Anfragen an `/lends` mitsenden."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Book",
+      "description": "Bücher im Katalog verwalten"
+    },
+    {
+      "name": "Lend",
+      "description": "Ausleihen und Rückgaben verwalten"
+    }
+  ],
+  "paths": {
+    "/books": {
+      "get": {
+        "tags": ["Book"],
+        "summary": "Alle Bücher auflisten",
+        "description": "Gibt eine Liste aller Bücher im Katalog zurück.",
+        "responses": {
+          "200": {
+            "description": "Bücherliste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Book"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Book"],
+        "summary": "Ein Buch anlegen",
+        "description": "Fügt ein Buch mit ISBN, Titel, Erscheinungsjahr und Autor zum Katalog hinzu.",
+        "responses": {
+          "201": {
+            "description": "Angelegtes Buch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Mindestens ein Pflichtfeld fehlt oder ist leer."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Book"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/books/{isbn}": {
+      "get": {
+        "tags": ["Book"],
+        "summary": "Ein Buch abrufen",
+        "description": "Sucht ein Buch anhand seiner ISBN.",
+        "parameters": [
+          {
+            "name": "isbn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ISBN des Buchs"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gefundenes Buch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Zu dieser ISBN wurde kein Buch gefunden."
+          }
+        }
+      },
+      "put": {
+        "tags": ["Book"],
+        "summary": "Ein Buch ersetzen",
+        "description": "Ersetzt das anhand der Pfad-ISBN gefundene Buch durch die vollständig übergebenen Daten.",
+        "parameters": [
+          {
+            "name": "isbn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bisherige ISBN des Buchs"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ersetztes Buch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Zu dieser ISBN wurde kein Buch gefunden."
+          },
+          "422": {
+            "description": "Mindestens ein Pflichtfeld fehlt oder ist leer."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Book"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Book"],
+        "summary": "Ein Buch löschen",
+        "description": "Entfernt das Buch mit der angegebenen ISBN aus dem Katalog.",
+        "parameters": [
+          {
+            "name": "isbn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ISBN des Buchs"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Buch gelöscht. Die Antwort enthält keinen Body."
+          },
+          "404": {
+            "description": "Zu dieser ISBN wurde kein Buch gefunden."
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Book"],
+        "summary": "Ein Buch teilweise ändern",
+        "description": "Ändert die übergebenen Felder. Fehlende Felder behalten ihre bisherigen Werte.",
+        "parameters": [
+          {
+            "name": "isbn",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bisherige ISBN des Buchs"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aktualisiertes Buch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Zu dieser ISBN wurde kein Buch gefunden."
+          },
+          "422": {
+            "description": "Nach der Änderung ist mindestens ein Pflichtfeld leer."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookPatch"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lends": {
+      "get": {
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Lend"],
+        "summary": "Ein Buch ausleihen",
+        "description": "Legt eine Ausleihe für ein verfügbares Buch an. Pro Kunde sind bis zu drei offene Ausleihen möglich.",
+        "responses": {
+          "201": {
+            "description": "Angelegte Ausleihe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lend"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Keine angemeldete Sitzung."
+          },
+          "403": {
+            "description": "Der Kunde hat bereits drei offene Ausleihen."
+          },
+          "404": {
+            "description": "Zu dieser ISBN wurde kein Buch gefunden."
+          },
+          "409": {
+            "description": "Das Buch ist bereits aktiv ausgeliehen."
+          },
+          "422": {
+            "description": "Kunden-ID oder ISBN fehlt oder ist leer."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LendInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/lends/{id}": {
+      "get": {
+        "tags": ["Lend"],
+        "summary": "Alle Ausleihen auflisten",
+        "description": "Gibt offene und zurückgegebene Ausleihen zurück.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ausleihliste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Lend"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Keine angemeldete Sitzung."
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": ["Lend"],
+        "summary": "Eine Ausleihe abrufen",
+        "description": "Sucht eine Ausleihe anhand ihrer ID, auch nach der Rückgabe.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ID der Ausleihe"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gefundene Ausleihe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lend"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Keine angemeldete Sitzung."
+          },
+          "404": {
+            "description": "Zu dieser ID wurde keine Ausleihe gefunden."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "connect.sid"
+      }
+    },
+    "schemas": {
+      "Book": {
+        "type": "object",
+        "required": ["isbn", "title", "year", "author"],
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "example": "9780140328721"
+          },
+          "title": {
+            "type": "string",
+            "example": "Matilda"
+          },
+          "year": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 1988
+          },
+          "author": {
+            "type": "string",
+            "example": "Roald Dahl"
+          }
+        }
+      },
+      "BookPatch": {
+        "type": "object",
+        "properties": {
+          "isbn": {
+            "type": "string",
+            "example": "9780140328721"
+          },
+          "title": {
+            "type": "string",
+            "example": "Matilda"
+          },
+          "year": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 1988
+          },
+          "author": {
+            "type": "string",
+            "example": "Roald Dahl"
+          }
+        }
+      },
+      "LendInput": {
+        "type": "object",
+        "required": ["customerId", "isbn"],
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "example": "kunde-1"
+          },
+          "isbn": {
+            "type": "string",
+            "example": "9780140328721"
+          }
+        }
+      },
+      "Lend": {
+        "type": "object",
+        "required": ["id", "customerId", "isbn", "borrowedAt", "returnedAt"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "1765972800000"
+          },
+          "customerId": {
+            "type": "string",
+            "example": "kunde-1"
+          },
+          "isbn": {
+            "type": "string",
+            "example": "9780140328721"
+          },
+          "borrowedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returnedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      }
+    }
+  }
+}
