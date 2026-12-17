@@ -50,11 +50,25 @@ function validateBook(book) {
 }
 
 app.get("/books", (req, res) => {
+  /*
+    #swagger.tags = ['Book']
+    #swagger.summary = 'Alle Bücher auflisten'
+    #swagger.description = 'Gibt eine Liste aller Bücher im Katalog zurück.'
+    #swagger.responses[200] = { description: 'Bücherliste', content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/Book' } } } } }
+  */
   res.status(200);
   res.json(books);
 });
 
 app.get("/books/:isbn", (req, res) => {
+  /*
+    #swagger.tags = ['Book']
+    #swagger.summary = 'Ein Buch abrufen'
+    #swagger.description = 'Sucht ein Buch anhand seiner ISBN.'
+    #swagger.parameters['isbn'] = { description: 'ISBN des Buchs' }
+    #swagger.responses[200] = { description: 'Gefundenes Buch', content: { 'application/json': { schema: { $ref: '#/components/schemas/Book' } } } }
+    #swagger.responses[404] = { description: 'Zu dieser ISBN wurde kein Buch gefunden.' }
+  */
   const isbn = req.params.isbn;
   const book = books.find((book) => book.isbn === isbn);
 
@@ -66,6 +80,14 @@ app.get("/books/:isbn", (req, res) => {
 });
 
 app.post("/books", (req, res) => {
+  /*
+    #swagger.tags = ['Book']
+    #swagger.summary = 'Ein Buch anlegen'
+    #swagger.description = 'Fügt ein Buch mit ISBN, Titel, Erscheinungsjahr und Autor zum Katalog hinzu.'
+    #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/Book' } } } }
+    #swagger.responses[201] = { description: 'Angelegtes Buch', content: { 'application/json': { schema: { $ref: '#/components/schemas/Book' } } } }
+    #swagger.responses[422] = { description: 'Mindestens ein Pflichtfeld fehlt oder ist leer.' }
+  */
   const newbook = req.body;
 
   if (!validateBook(newbook)) {
@@ -77,6 +99,16 @@ app.post("/books", (req, res) => {
 });
 
 app.put("/books/:isbn", (req, res) => {
+  /*
+    #swagger.tags = ['Book']
+    #swagger.summary = 'Ein Buch ersetzen'
+    #swagger.description = 'Ersetzt das anhand der Pfad-ISBN gefundene Buch durch die vollständig übergebenen Daten.'
+    #swagger.parameters['isbn'] = { description: 'Bisherige ISBN des Buchs' }
+    #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/Book' } } } }
+    #swagger.responses[200] = { description: 'Ersetztes Buch', content: { 'application/json': { schema: { $ref: '#/components/schemas/Book' } } } }
+    #swagger.responses[404] = { description: 'Zu dieser ISBN wurde kein Buch gefunden.' }
+    #swagger.responses[422] = { description: 'Mindestens ein Pflichtfeld fehlt oder ist leer.' }
+  */
   const isbn = req.params.isbn;
   const newbook = req.body;
   const index = books.findIndex((book) => book.isbn === isbn);
@@ -94,6 +126,14 @@ app.put("/books/:isbn", (req, res) => {
 });
 
 app.delete("/books/:isbn", (req, res) => {
+  /*
+    #swagger.tags = ['Book']
+    #swagger.summary = 'Ein Buch löschen'
+    #swagger.description = 'Entfernt das Buch mit der angegebenen ISBN aus dem Katalog.'
+    #swagger.parameters['isbn'] = { description: 'ISBN des Buchs' }
+    #swagger.responses[204] = { description: 'Buch gelöscht. Die Antwort enthält keinen Body.' }
+    #swagger.responses[404] = { description: 'Zu dieser ISBN wurde kein Buch gefunden.' }
+  */
   const isbn = req.params.isbn;
   const index = books.findIndex((book) => book.isbn === isbn);
 
@@ -106,6 +146,16 @@ app.delete("/books/:isbn", (req, res) => {
 });
 
 app.patch("/books/:isbn", (req, res) => {
+  /*
+    #swagger.tags = ['Book']
+    #swagger.summary = 'Ein Buch teilweise ändern'
+    #swagger.description = 'Ändert die übergebenen Felder. Fehlende Felder behalten ihre bisherigen Werte.'
+    #swagger.parameters['isbn'] = { description: 'Bisherige ISBN des Buchs' }
+    #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/BookPatch' } } } }
+    #swagger.responses[200] = { description: 'Aktualisiertes Buch', content: { 'application/json': { schema: { $ref: '#/components/schemas/Book' } } } }
+    #swagger.responses[404] = { description: 'Zu dieser ISBN wurde kein Buch gefunden.' }
+    #swagger.responses[422] = { description: 'Nach der Änderung ist mindestens ein Pflichtfeld leer.' }
+  */
   const isbn = req.params.isbn;
   const newbook = req.body;
   const index = books.findIndex((book) => book.isbn === isbn);
@@ -126,6 +176,7 @@ app.patch("/books/:isbn", (req, res) => {
 });
 
 app.post("/login", (req, res) => {
+  // #swagger.ignore = true
   const { email, password } = req.body ?? {};
 
   if (email !== "alex@gmail.com" || password !== "1234") {
@@ -137,6 +188,7 @@ app.post("/login", (req, res) => {
 });
 
 app.get("/verify", (req, res) => {
+  // #swagger.ignore = true
   const email = req.session.email;
 
   if (!email) {
@@ -147,6 +199,7 @@ app.get("/verify", (req, res) => {
 });
 
 app.delete("/logout", (req, res) => {
+  // #swagger.ignore = true
   delete req.session.email;
   res.status(204).end();
 });
@@ -166,6 +219,14 @@ app.get("/lends", (_, res) => {
 });
 
 app.get("/lends/:id", (req, res) => {
+  /*
+    #swagger.tags = ['Lend']
+    #swagger.summary = 'Alle Ausleihen auflisten'
+    #swagger.description = 'Gibt offene und zurückgegebene Ausleihen zurück.'
+    #swagger.security = [{ sessionCookie: [] }]
+    #swagger.responses[200] = { description: 'Ausleihliste', content: { 'application/json': { schema: { type: 'array', items: { $ref: '#/components/schemas/Lend' } } } } }
+    #swagger.responses[401] = { description: 'Keine angemeldete Sitzung.' }
+  */
   const id = req.params.id;
   const lend = lends.find((l) => l.id === id);
   if (lend) {
@@ -176,6 +237,19 @@ app.get("/lends/:id", (req, res) => {
 });
 
 app.post("/lends", (req, res) => {
+  /*
+    #swagger.tags = ['Lend']
+    #swagger.summary = 'Ein Buch ausleihen'
+    #swagger.description = 'Legt eine Ausleihe für ein verfügbares Buch an. Pro Kunde sind bis zu drei offene Ausleihen möglich.'
+    #swagger.security = [{ sessionCookie: [] }]
+    #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/LendInput' } } } }
+    #swagger.responses[201] = { description: 'Angelegte Ausleihe', content: { 'application/json': { schema: { $ref: '#/components/schemas/Lend' } } } }
+    #swagger.responses[401] = { description: 'Keine angemeldete Sitzung.' }
+    #swagger.responses[403] = { description: 'Der Kunde hat bereits drei offene Ausleihen.' }
+    #swagger.responses[404] = { description: 'Zu dieser ISBN wurde kein Buch gefunden.' }
+    #swagger.responses[409] = { description: 'Das Buch ist bereits aktiv ausgeliehen.' }
+    #swagger.responses[422] = { description: 'Kunden-ID oder ISBN fehlt oder ist leer.' }
+  */
   const { customerId, isbn } = req.body ?? {};
   if (!customerId || !isbn) {
     return res.status(422).send("customerId und isbn sind erforderlich");
@@ -206,6 +280,16 @@ app.post("/lends", (req, res) => {
 });
 
 app.delete("/lends/:id", (req, res) => {
+  /*
+    #swagger.tags = ['Lend']
+    #swagger.summary = 'Eine Ausleihe abrufen'
+    #swagger.description = 'Sucht eine Ausleihe anhand ihrer ID, auch nach der Rückgabe.'
+    #swagger.parameters['id'] = { description: 'ID der Ausleihe' }
+    #swagger.security = [{ sessionCookie: [] }]
+    #swagger.responses[200] = { description: 'Gefundene Ausleihe', content: { 'application/json': { schema: { $ref: '#/components/schemas/Lend' } } } }
+    #swagger.responses[401] = { description: 'Keine angemeldete Sitzung.' }
+    #swagger.responses[404] = { description: 'Zu dieser ID wurde keine Ausleihe gefunden.' }
+  */
   const id = req.params.id;
   const lend = lends.find((l) => l.id === id);
   if (lend) {
