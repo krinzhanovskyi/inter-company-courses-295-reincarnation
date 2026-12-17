@@ -1,0 +1,551 @@
+{
+  "info": {
+    "name": "ÜK 295 – Bibliothek 6.3 • Final",
+    "description": "Starten Sie zuerst den Server mit npm start. Führen Sie die ganze Collection einmal in der vorgegebenen Reihenfolge aus. Postman speichert das Sitzungscookie vom Login automatisch im Cookie Jar. Die Collection legt eigene Testdaten an und gibt das Testbuch am Ende zurück, bevor sie es aus dem Katalog löscht.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST /login – Sitzung starten",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 201\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(201)",
+              "})",
+              "",
+              "hopp.test(\"Korrekte Anmeldung\", () => {",
+              "  hopp.expect(hopp.response.body.asJSON().email).toBe(\"alex@gmail.com\")",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /verify – Sitzung prüfen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"Sitzung liefert angemeldete E-Mail\", () => {",
+              "  hopp.expect(hopp.response.body.asJSON().email).toBe(\"alex@gmail.com\")",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/verify"
+      }
+    },
+    {
+      "name": "POST /books – Buch anlegen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 201\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(201)",
+              "})",
+              "",
+              "hopp.test(\"Das erstellte Buch stimmt mit der Anfrage überein\", () => {",
+              "  const item = hopp.response.body.asJSON()",
+              "  const expected = {\"isbn\":\"9780000000630\",\"title\":\"Hoppscotch Testbuch\",\"year\":2024,\"author\":\"Testautor\"}",
+              "  hopp.expect(Object.keys(expected).every(key => item?.[key] === expected[key]) && Object.keys(item).length === Object.keys(expected).length).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/books",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"9780000000630\",\n  \"title\": \"Hoppscotch Testbuch\",\n  \"year\": 2024,\n  \"author\": \"Testautor\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /books – Bücher auflisten",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"Bücherliste enthält das erstellte Buch\", () => {",
+              "  const item = hopp.response.body.asJSON().find(book => book.isbn === '9780000000630')",
+              "  const expected = {\"isbn\":\"9780000000630\",\"title\":\"Hoppscotch Testbuch\",\"year\":2024,\"author\":\"Testautor\"}",
+              "  hopp.expect(Object.keys(expected).every(key => item?.[key] === expected[key]) && Object.keys(item).length === Object.keys(expected).length).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/books"
+      }
+    },
+    {
+      "name": "GET /books/:isbn – Buch abrufen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"ISBN und Buchdaten stimmen\", () => {",
+              "  const item = hopp.response.body.asJSON()",
+              "  const expected = {\"isbn\":\"9780000000630\",\"title\":\"Hoppscotch Testbuch\",\"year\":2024,\"author\":\"Testautor\"}",
+              "  hopp.expect(Object.keys(expected).every(key => item?.[key] === expected[key]) && Object.keys(item).length === Object.keys(expected).length).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/books/9780000000630"
+      }
+    },
+    {
+      "name": "PUT /books/:isbn – Buch ersetzen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"Alle Ersatzdaten stimmen\", () => {",
+              "  const item = hopp.response.body.asJSON()",
+              "  const expected = {\"isbn\":\"9780000000630\",\"title\":\"Hoppscotch Ersatz\",\"year\":2025,\"author\":\"Neue Autorin\"}",
+              "  hopp.expect(Object.keys(expected).every(key => item?.[key] === expected[key]) && Object.keys(item).length === Object.keys(expected).length).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/books/9780000000630",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"9780000000630\",\n  \"title\": \"Hoppscotch Ersatz\",\n  \"year\": 2025,\n  \"author\": \"Neue Autorin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "PATCH /books/:isbn – Titel ändern",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"Nur der Titel wurde geändert\", () => {",
+              "  const item = hopp.response.body.asJSON()",
+              "  const expected = {\"isbn\":\"9780000000630\",\"title\":\"Hoppscotch Neuer Titel\",\"year\":2025,\"author\":\"Neue Autorin\"}",
+              "  hopp.expect(Object.keys(expected).every(key => item?.[key] === expected[key]) && Object.keys(item).length === Object.keys(expected).length).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/books/9780000000630",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Hoppscotch Neuer Titel\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /books – Fehlender Titel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 422\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(422)",
+              "})",
+              "",
+              "hopp.test(\"Fehlermeldung bei fehlendem Titel\", () => {",
+              "  hopp.expect(hopp.response.body.asText()).toBe(\"Etwas ist Leer!\")",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/books",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isbn\": \"9790000000630\",\n  \"year\": 2024,\n  \"author\": \"Testautor\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /lends – Buch ausleihen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 201\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(201)",
+              "})",
+              "",
+              "hopp.test(\"Ausleihe enthält ID, Buch, Kunde und Startzeit\", () => {",
+              "  const loan = hopp.response.body.asJSON()",
+              "  hopp.expect(typeof loan?.id === 'string' && loan.id.length > 0 && loan.isbn === '9780000000630' && loan.customerId === 'hoppscotch-6-3' && !Number.isNaN(Date.parse(loan.borrowedAt)) && loan.returnedAt === null).toBe(true)",
+              "    hopp.env.global.set('uek295LendId', loan.id)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/lends",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"hoppscotch-6-3\",\n  \"isbn\": \"9780000000630\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "GET /lends – Ausleihen auflisten",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"Ausleihliste enthält die richtige Ausleihe\", () => {",
+              "  const id = hopp.env.global.get('uek295LendId')",
+              "  const loan = hopp.response.body.asJSON().find(item => item.id === id)",
+              "  hopp.expect(typeof loan?.id === 'string' && loan.id.length > 0 && loan.isbn === '9780000000630' && loan.customerId === 'hoppscotch-6-3' && !Number.isNaN(Date.parse(loan.borrowedAt)) && loan.returnedAt === null).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/lends"
+      }
+    },
+    {
+      "name": "GET /lends/:id – Ausleihe abrufen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 200\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(200)",
+              "})",
+              "",
+              "hopp.test(\"Geladene Ausleihe hat die richtige ID\", () => {",
+              "  const id = hopp.env.global.get('uek295LendId')",
+              "  const loan = hopp.response.body.asJSON()",
+              "  hopp.expect(loan?.id === id && typeof loan?.id === 'string' && loan.id.length > 0 && loan.isbn === '9780000000630' && loan.customerId === 'hoppscotch-6-3' && !Number.isNaN(Date.parse(loan.borrowedAt)) && loan.returnedAt === null).toBe(true)",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:3000/lends/{{uek295LendId}}"
+      }
+    },
+    {
+      "name": "POST /lends – Unbekanntes Buch",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 404\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(404)",
+              "})",
+              "",
+              "hopp.test(\"Fehlermeldung bei unbekannter ISBN\", () => {",
+              "  hopp.expect(hopp.response.body.asText()).toBe(\"Buch nicht gefunden\")",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/lends",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"hoppscotch-6-3\",\n  \"isbn\": \"9790000000630\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /lends – Zweite aktive Ausleihe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 409\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(409)",
+              "})",
+              "",
+              "hopp.test(\"Fehlermeldung bei zweiter aktiver Ausleihe\", () => {",
+              "  hopp.expect(hopp.response.body.asText()).toBe(\"Buch ist bereits ausgeliehen\")",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:3000/lends",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"hoppscotch-6-3-2\",\n  \"isbn\": \"9780000000630\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "DELETE /lends/:id – Buch zurückgeben",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 204\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(204)",
+              "})",
+              "",
+              "hopp.test(\"Antwort ist leer\", () => {",
+              "  hopp.expect(hopp.response.body.asText()).toBe('')",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/lends/{{uek295LendId}}"
+      }
+    },
+    {
+      "name": "DELETE /books/:isbn – Testbuch löschen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 204\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(204)",
+              "})",
+              "",
+              "hopp.test(\"Antwort ist leer\", () => {",
+              "  hopp.expect(hopp.response.body.asText()).toBe('')",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/books/9780000000630"
+      }
+    },
+    {
+      "name": "DELETE /logout – Sitzung beenden",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "hopp.test(\"HTTP 204\", () => {",
+              "  hopp.expect(hopp.response.statusCode).toBe(204)",
+              "})",
+              "",
+              "hopp.test(\"Antwort ist leer\", () => {",
+              "  hopp.expect(hopp.response.body.asText()).toBe('')",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:3000/logout"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "email",
+      "value": "alex@gmail.com"
+    },
+    {
+      "key": "password",
+      "value": "1234"
+    }
+  ]
+}
