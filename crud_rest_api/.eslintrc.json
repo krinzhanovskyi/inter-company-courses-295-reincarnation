@@ -1,4 +1,7 @@
 {
-  "root": true,
-  "extends": "standard"
+  "extends": "standard",
+  "env": {
+    "node": true,
+    "es2022": true
+  }
 }
